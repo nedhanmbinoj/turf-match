@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Turf Match Organizer</title>
+  <!-- html2canvas for clean WhatsApp-ready team exports -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --orange-team: #f97316;
+      --orange-bg: rgba(249, 115, 22, 0.14);
+      --blue-team: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Header & Match Card */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .sync-dot.live { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+    .sync-dot.error { background: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .match-card {
+      background: linear-gradient(145deg, #132a2e 0%, #1e293b 65%);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .match-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .match-day {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .match-turf {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .match-updated {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .time-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .time-btn {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .time-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .inline-edit-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Typography & Inputs */
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover:not(:disabled) { background: #34d399; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .rsvp-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .rsvp-cta {
+      padding: 13px 10px;
+      font-size: 0.95rem;
+    }
+
+    /* Role Checkboxes */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .role-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .role-chip input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Player List */
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .player-item.out-item {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .player-info { min-width: 0; flex: 1; }
+    .player-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-guest { background: rgba(245, 158, 11, 0.16); color: var(--warning); border-color: rgba(245, 158, 11, 0.4); }
+    .badge-paid { background: rgba(16, 185, 129, 0.16); color: var(--primary); border-color: rgba(16, 185, 129, 0.4); }
+    .badge-unpaid { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+    .badge-in { background: rgba(16, 185, 129, 0.16); color: var(--primary); border-color: rgba(16, 185, 129, 0.4); }
+
+    .roles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    /* Waiting pills */
+    .waiting-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Team Boards */
+    .plan-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .plan-tab {
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .plan-tab.active {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .lock-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .lock-banner.locked-by-me {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .lock-banner.locked-by-other {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .team-col {
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      border: 1px solid var(--border);
+      min-height: 180px;
+    }
+
+    .team-orange {
+      background: var(--orange-bg);
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    .team-blue {
+      background: var(--blue-bg);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .team-header {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .team-orange .team-header { color: #fb923c; }
+    .team-blue .team-header { color: #60a5fa; }
+
+    .team-player-chip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      margin-bottom: 6px;
+      font-size: 0.83rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .move-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .board-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Export-only hidden card (never includes ratings, notes, or sync tags) */
+    #export-wrapper {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 540px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .export-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .export-title { font-size: 1.5rem; font-weight: 800; color: #10b981; }
+    .export-sub { font-size: 0.95rem; color: #cbd5e1; margin-top: 4px; }
+
+    .export-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .export-box {
+      border-radius: 12px;
+      padding: 14px;
+      border: 2px solid #334155;
+    }
+
+    .export-box.orange { background: #2c1a10; border-color: #f97316; }
+    .export-box.blue { background: #102038; border-color: #3b82f6; }
+
+    .export-box h4 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .export-box.orange h4 { color: #fb923c; }
+    .export-box.blue h4 { color: #60a5fa; }
+
+    .export-name {
+      padding: 6px 0;
+      font-size: 1rem;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .export-name:last-child { border-bottom: none; }
+
+    /* Payment Tab */
+    .bill-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Admin Mode */
+    .admin-box {
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .stat-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .admin-role-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .admin-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .admin-role-pill input {
+      width: 13px;
+      height: 13px;
+      accent-color: var(--warning);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item .nav-icon { font-size: 1.2rem; }
+    .nav-item.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    .qr-preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      margin: 12px auto;
+      display: block;
+      background: #fff;
+      padding: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); font-size: 0.82rem; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand">⚽ Turf Match Organizer</div>
+      <div class="sync-badge">
+        <span id="syncDot" class="sync-dot"></span>
+        <span id="syncText">Connecting...</span>
+      </div>
+    </div>
+
+    <!-- Top Match Card (Always Visible) -->
+    <div class="card match-card">
+      <div class="match-meta-row">
+        <div>
+          <div class="match-day">Sunday Weekly Match</div>
+          <div id="displayTurf" class="match-turf">Grasshoppers Turf</div>
+          <div id="displayUpdatedBy" class="match-updated">Default match info</div>
+        </div>
+        <button id="toggleEditTurfBtn" class="btn btn-secondary btn-sm">Edit Turf</button>
+      </div>
+
+      <div id="editTurfPanel" class="hidden">
+        <div class="inline-edit-row">
+          <input type="text" id="turfInput" placeholder="Turf name / location" />
+          <button id="saveTurfBtn" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+
+      <div class="time-toggle">
+        <button id="slot8" class="time-btn active" data-slot="8:00 PM – 9:00 PM">8:00 PM – 9:00 PM</button>
+        <button id="slot9" class="time-btn" data-slot="9:00 PM – 10:00 PM">9:00 PM – 10:00 PM</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: RSVP -->
+    <section id="tab-rsvp" class="tab-panel">
+      <div class="card">
+        <h2>Your Player Profile</h2>
+
+        <div id="rosterSelectWrap" class="hidden" style="margin-bottom: 10px;">
+          <label for="rosterSelect">Played before? Pick your name to auto-fill</label>
+          <select id="rosterSelect">
+            <option value="">-- Select returning player --</option>
+          </select>
+        </div>
+
+        <label for="playerNameInput">Your Name (saved on this phone)</label>
+        <div class="inline-edit-row" style="margin-top: 2px;">
+          <input type="text" id="playerNameInput" placeholder="e.g., Subin" />
+          <button id="saveNameBtn" class="btn btn-secondary btn-sm">Save</button>
+        </div>
+
+        <label class="mt-3">Your Roles (select any)</label>
+        <div class="roles-grid">
+          <label class="role-chip"><input type="checkbox" value="Striker" class="my-role-cb" /> Striker</label>
+          <label class="role-chip"><input type="checkbox" value="Defender" class="my-role-cb" /> Defender</label>
+          <label class="role-chip"><input type="checkbox" value="Goalie" class="my-role-cb" /> Goalie</label>
+          <label class="role-chip"><input type="checkbox" value="All-Rounder" class="my-role-cb" /> All-Rounder</label>
+        </div>
+
+        <label for="outReasonInput" class="mt-3">Reason if not coming (optional)</label>
+        <input type="text" id="outReasonInput" placeholder="e.g., Out of town, injured, working late" />
+
+        <div class="rsvp-btn-row">
+          <button id="rsvpInBtn" class="btn btn-primary rsvp-cta">✅ I'm In</button>
+          <button id="rsvpOutBtn" class="btn btn-danger rsvp-cta">❌ Not Coming</button>
+        </div>
+
+        <div id="guestBox" class="mt-3 hidden">
+          <label for="guestNameInput">Bringing a +1 guest?</label>
+          <div class="inline-edit-row" style="margin-top: 2px;">
+            <input type="text" id="guestNameInput" placeholder="Guest name (optional)" />
+            <button id="addGuestBtn" class="btn btn-secondary btn-sm">+1 Guest</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Confirmed Players</span>
+          <span id="rsvpCountBadge" class="badge badge-in">0 In</span>
+        </h2>
+        <div id="playerList"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Not Coming This Week</span>
+          <span id="outCountBadge" class="badge badge-unpaid">0 Out</span>
+        </h2>
+        <div id="outList"></div>
+      </div>
+
+      <div id="waitingCard" class="card hidden">
+        <h2>
+          <span>Waiting for Reply</span>
+          <span id="waitingCountBadge" class="badge">0 Pending</span>
+        </h2>
+        <p class="muted" style="margin-bottom: 8px;">Saved players who haven't tapped In or Not Coming yet:</p>
+        <div id="waitingList" class="waiting-chips"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEAMS -->
+    <section id="tab-teams" class="tab-panel hidden">
+      <div class="card">
+        <div class="plan-switcher">
+          <button id="btnPlanA" class="plan-tab active">Main Team (Plan A)</button>
+          <button id="btnPlanB" class="plan-tab">Option 2 (Plan B)</button>
+        </div>
+
+        <div id="lockBanner" class="lock-banner">
+          <span id="lockStatusText">Tap Edit Plan to rearrange teams</span>
+          <button id="editLockBtn" class="btn btn-primary btn-sm">Edit Plan</button>
+        </div>
+
+        <div class="teams-grid">
+          <div class="team-col team-orange">
+            <div class="team-header">
+              <span>🟠 Orange</span>
+              <span id="orangeCount">0</span>
+            </div>
+            <div id="orangeList"></div>
+          </div>
+          <div class="team-col team-blue">
+            <div class="team-header">
+              <span>🔵 Blue</span>
+              <span id="blueCount">0</span>
+            </div>
+            <div id="blueList"></div>
+          </div>
+        </div>
+
+        <div id="unassignedBox" class="mt-3 hidden">
+          <h3>Unassigned Players</h3>
+          <div id="unassignedList"></div>
+        </div>
+
+        <div class="board-actions">
+          <button id="shuffleBtn" class="btn btn-warning btn-sm" disabled>Fair Random Shuffle</button>
+          <button id="exportImgBtn" class="btn btn-secondary btn-sm">Export WhatsApp Image</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAYMENTS -->
+    <section id="tab-payments" class="tab-panel hidden">
+      <div class="card">
+        <h2>Bill Split & UPI Payment</h2>
+        <div class="bill-summary">
+          <div class="stat-box">
+            <div id="statTotalFee" class="stat-val">₹0</div>
+            <div class="stat-lbl">Total Fee</div>
+          </div>
+          <div class="stat-box">
+            <div id="statPlayersCount" class="stat-val">0</div>
+            <div class="stat-lbl">Players</div>
+          </div>
+          <div class="stat-box">
+            <div id="statPerHead" class="stat-val">₹0</div>
+            <div class="stat-lbl">Per Head</div>
+          </div>
+        </div>
+
+        <div id="adminFeeEditor" class="hidden mt-2">
+          <label for="totalFeeInput">Total Turf Fee (₹) — Admin Only</label>
+          <div class="inline-edit-row" style="margin-top: 2px;">
+            <input type="number" id="totalFeeInput" placeholder="e.g., 1600" min="0" />
+            <button id="saveFeeBtn" class="btn btn-primary btn-sm">Set Fee</button>
+          </div>
+        </div>
+
+        <div class="board-actions mt-3">
+          <a id="payUpiLink" href="#" class="btn btn-primary btn-sm">Pay Now via UPI</a>
+          <button id="showQrBtn" class="btn btn-secondary btn-sm">Show QR Code</button>
+        </div>
+        <div class="muted mt-2" style="text-align: center;">
+          Payee: <strong id="displayPayeeName">Nedhan</strong> • UPI: <span id="displayUpiId">YOUR_UPI_ID@okaxis</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Payment Status</span>
+          <span id="paidSummaryBadge" class="badge">0 / 0 Paid</span>
+        </h2>
+        <div id="paymentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN -->
+    <section id="tab-admin" class="tab-panel hidden">
+      <div class="card admin-box">
+        <h2>Private Admin Mode</h2>
+        <div id="adminLockedView">
+          <p class="muted">Enter the admin password to manage the permanent roster, role overrides, private stats (Build, Stamina, Sync links), turf fee, and UPI settings.</p>
+          <div class="inline-edit-row">
+            <input type="password" id="adminPassInput" placeholder="Admin password" />
+            <button id="adminLoginBtn" class="btn btn-warning btn-sm">Unlock</button>
+          </div>
+        </div>
+
+        <div id="adminUnlockedView" class="hidden">
+          <div class="flex-between">
+            <span class="badge badge-paid">Admin Unlocked</span>
+            <button id="adminLogoutBtn" class="btn btn-secondary btn-sm">Lock Admin</button>
+          </div>
+
+          <hr class="divider" />
+
+          <h3>Weekly Reset</h3>
+          <p class="muted">Clears this week's RSVPs (In & Not Coming), teams, and paid statuses while keeping all saved players (roster) and private stats.</p>
+          <button id="resetWeekBtn" class="btn btn-danger btn-sm mt-2">Start New Week (Clear RSVPs)</button>
+
+          <hr class="divider" />
+
+          <h3>UPI & QR Settings</h3>
+          <label for="upiIdInput">UPI ID</label>
+          <input type="text" id="upiIdInput" placeholder="YOUR_UPI_ID@okaxis" />
+          <label for="payeeNameInput" class="mt-2">Payee Name</label>
+          <input type="text" id="payeeNameInput" placeholder="Nedhan" />
+          <button id="saveUpiBtn" class="btn btn-primary btn-sm mt-2">Save UPI Details</button>
+
+          <label for="qrFileInput" class="mt-3">Upload UPI QR Image (saved live)</label>
+          <input type="file" id="qrFileInput" accept="image/*" />
+          <button id="clearQrBtn" class="btn btn-secondary btn-sm mt-2">Remove Saved QR</button>
+        </div>
+      </div>
+
+      <div id="adminStatsCard" class="card hidden">
+        <h2>
+          <span>Roster, Roles & Private Stats</span>
+          <span id="rosterCountBadge" class="badge">0 Saved</span>
+        </h2>
+        <p class="muted" style="margin-bottom: 10px;">Override player roles (for fair goalie rotation), set Skill/Stamina/Build, mark Anchor Defenders, and link Sync partners (e.g., <em>Basil, Abhijit</em>). Private stats are hidden from public view and exported images.</p>
+
+        <div class="inline-edit-row" style="margin-bottom: 12px;">
+          <input type="text" id="addRosterNameInput" placeholder="Pre-add player to roster (e.g., Vishnu)" />
+          <button id="addRosterBtn" class="btn btn-secondary btn-sm">Add</button>
+        </div>
+
+        <div id="adminPlayerStatsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="rsvp"><span class="nav-icon">📋</span>RSVP</button>
+    <button class="nav-item" data-tab="teams"><span class="nav-icon">👕</span>Teams</button>
+    <button class="nav-item" data-tab="payments"><span class="nav-icon">💸</span>Payments</button>
+    <button class="nav-item" data-tab="admin"><span class="nav-icon">🔒</span>Admin</button>
+  </nav>
+
+  <!-- QR Modal -->
+  <div id="qrModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Scan to Pay via UPI</h3>
+      <p class="muted" id="qrModalDetails"></p>
+      <img id="qrModalImg" class="qr-preview hidden" alt="UPI QR Code" />
+      <p id="qrNoImgMsg" class="muted mt-3">No QR image uploaded yet. Use the "Pay Now via UPI" button or ask the admin to upload a QR in Admin Settings.</p>
+      <button id="closeQrModalBtn" class="btn btn-secondary btn-block mt-3">Close</button>
+    </div>
+  </div>
+
+  <!-- Off-screen Clean Export Layout (NO ratings, notes, or sync tags) -->
+  <div id="export-wrapper">
+    <div class="export-header">
+      <div class="export-title" id="expTurf">Grasshoppers Turf</div>
+      <div class="export-sub" id="expMeta">Sunday • 8:00 PM – 9:00 PM • Main Team (Plan A)</div>
+    </div>
+    <div class="export-cols">
+      <div class="export-box orange">
+        <h4>🟠 Orange Team</h4>
+        <div id="expOrange"></div>
+      </div>
+      <div class="export-box blue">
+        <h4>🔵 Blue Team</h4>
+        <div id="expBlue"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. PASTE YOUR FREE FIREBASE REALTIME DATABASE CONFIG HERE
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PASTE_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    // Change your Private Admin password here
+    const ADMIN_PASSWORD = "nedhaniscool";
+
+    // Default UPI settings
+    const DEFAULT_UPI_ID = "YOUR_UPI_ID@okaxis";
+    const DEFAULT_PAYEE_NAME = "Nedhan";
+
+    const LOCK_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes auto-release
+    const ALL_ROLES = ["Striker", "Defender", "Goalie", "All-Rounder"];
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      update,
+      remove,
+      onDisconnect
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Local browser identity & state
+    const LS_NAME_KEY = "turf_player_name";
+    const LS_ROLES_KEY = "turf_player_roles";
+    const LS_ADMIN_KEY = "turf_admin_unlocked";
+
+    let myName = localStorage.getItem(LS_NAME_KEY) || "";
+    let myRoles = JSON.parse(localStorage.getItem(LS_ROLES_KEY) || "[]");
+    let isAdmin = sessionStorage.getItem(LS_ADMIN_KEY) === "true";
+    let activePlan = "planA";
+    let isFirebaseReady = false;
+    let db = null;
+
+    // Live synced state mirror
+    let state = {
+      match: {
+        day: "Sunday",
+        slot: "8:00 PM – 9:00 PM",
+        turf: "Grasshoppers Turf",
+        updatedBy: "Default"
+      },
+      roster: {},      // Permanent returning players
+      players: {},     // Confirmed IN this week (used by Teams & Payments)
+      absentees: {},   // Marked NOT COMING this week (separate so bills/teams ignore them)
+      teams: {
+        planA: { orange: [], blue: [] },
+        planB: { orange: [], blue: [] }
+      },
+      locks: {
+        planA: null,
+        planB: null
+      },
+      payments: {
+        totalFee: 0,
+        status: {}
+      },
+      settings: {
+        upiId: DEFAULT_UPI_ID,
+        payeeName: DEFAULT_PAYEE_NAME,
+        qrDataUrl: ""
+      },
+      adminStats: {}   // Private stats
+    };
+
+    let idleLockTimer = null;
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+    const slugify = (str) =>
+      String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "player";
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function setSyncStatus(status, label) {
+      const dot = $("syncDot");
+      dot.className = "sync-dot" + (status === "live" ? " live" : status === "error" ? " error" : "");
+      $("syncText").textContent = label;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Write helpers (Firebase when configured, local preview otherwise)
+    async function dbSet(path, value) {
+      if (isFirebaseReady && db) {
+        await set(ref(db, path), value);
+      } else {
+        setLocalPath(path, value);
+        renderAll();
+      }
+    }
+
+    async function dbUpdate(path, obj) {
+      if (isFirebaseReady && db) {
+        await update(ref(db, path), obj);
+      } else {
+        Object.entries(obj).forEach(([k, v]) => setLocalPath(`${path}/${k}`, v));
+        renderAll();
+      }
+    }
+
+    async function dbRemove(path) {
+      if (isFirebaseReady && db) {
+        await remove(ref(db, path));
+      } else {
+        deleteLocalPath(path);
+        renderAll();
+      }
+    }
+
+    function setLocalPath(path, val) {
+      const parts = path.split("/").filter(Boolean);
+      let curr = state;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!curr[parts[i]] || typeof curr[parts[i]] !== "object") curr[parts[i]] = {};
+        curr = curr[parts[i]];
+      }
+      curr[parts[parts.length - 1]] = val;
+    }
+
+    function deleteLocalPath(path) {
+      const parts = path.split("/").filter(Boolean);
+      let curr = state;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!curr[parts[i]]) return;
+        curr = curr[parts[i]];
+      }
+      delete curr[parts[parts.length - 1]];
+    }
+
+    // Initialize Firebase if keys are pasted
+    const hasConfig =
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes("PASTE_YOUR") &&
+      firebaseConfig.databaseURL &&
+      !firebaseConfig.databaseURL.includes("PASTE_YOUR");
+
+    if (hasConfig) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        isFirebaseReady = true;
+
+        onValue(ref(db, ".info/connected"), (snap) => {
+          if (snap.val() === true) setSyncStatus("live", "Live Sync");
+          else setSyncStatus("error", "Offline");
+        });
+
+        onValue(ref(db, "match"), (snap) => {
+          if (snap.exists()) state.match = { ...state.match, ...snap.val() };
+          renderMatchCard();
+        });
+
+        onValue(ref(db, "roster"), (snap) => {
+          state.roster = snap.val() || {};
+          renderRSVP();
+          if (isAdmin) renderAdmin();
+        });
+
+        onValue(ref(db, "players"), (snap) => {
+          state.players = snap.val() || {};
+          renderAll();
+        });
+
+        onValue(ref(db, "absentees"), (snap) => {
+          state.absentees = snap.val() || {};
+          renderRSVP();
+        });
+
+        onValue(ref(db, "teams"), (snap) => {
+          const v = snap.val() || {};
+          state.teams = {
+            planA: { orange: v.planA?.orange || [], blue: v.planA?.blue || [] },
+            planB: { orange: v.planB?.orange || [], blue: v.planB?.blue || [] }
+          };
+          renderTeams();
+        });
+
+        onValue(ref(db, "locks"), (snap) => {
+          state.locks = snap.val() || { planA: null, planB: null };
+          renderTeams();
+        });
+
+        onValue(ref(db, "payments"), (snap) => {
+          const v = snap.val() || {};
+          state.payments = { totalFee: Number(v.totalFee) || 0, status: v.status || {} };
+          renderPayments();
+        });
+
+        onValue(ref(db, "settings"), (snap) => {
+          if (snap.exists()) state.settings = { ...state.settings, ...snap.val() };
+          renderPayments();
+          renderAdmin();
+        });
+
+        onValue(ref(db, "adminStats"), (snap) => {
+          state.adminStats = snap.val() || {};
+          if (isAdmin) renderAdmin();
+        });
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        setSyncStatus("error", "Config Error");
+      }
+    } else {
+      setSyncStatus("warn", "Demo Mode (Add Firebase)");
+    }
+
+    // Navigation Tabs
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        btn.classList.add("active");
+        $(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    // Match Card Events
+    $("toggleEditTurfBtn").addEventListener("click", () => {
+      const panel = $("editTurfPanel");
+      panel.classList.toggle("hidden");
+      $("turfInput").value = state.match.turf || "Grasshoppers Turf";
+    });
+
+    $("saveTurfBtn").addEventListener("click", async () => {
+      const newTurf = $("turfInput").value.trim();
+      if (!newTurf) return toast("Enter a turf name");
+      const actor = myName || "Someone";
+      await dbUpdate("match", { turf: newTurf, updatedBy: `${actor} (just now)` });
+      $("editTurfPanel").classList.add("hidden");
+      toast("Turf updated live!");
+    });
+
+    document.querySelectorAll(".time-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const actor = myName || "Someone";
+        await dbUpdate("match", { slot: btn.dataset.slot, updatedBy: `${actor} changed time` });
+        toast(`Slot set to ${btn.dataset.slot}`);
+      });
+    });
+
+    // Sync checkbox UI to array
+    function syncMyRoleCheckboxes(rolesArr) {
+      myRoles = Array.isArray(rolesArr) ? [...rolesArr] : [];
+      localStorage.setItem(LS_ROLES_KEY, JSON.stringify(myRoles));
+      document.querySelectorAll(".my-role-cb").forEach((cb) => {
+        cb.checked = myRoles.includes(cb.value);
+      });
+    }
+
+    // Roster dropdown selection (auto-fills returning player's name & saved roles)
+    $("rosterSelect").addEventListener("change", (e) => {
+      const selectedId = e.target.value;
+      if (!selectedId || !state.roster[selectedId]) return;
+      const rPlayer = state.roster[selectedId];
+      myName = rPlayer.name;
+      localStorage.setItem(LS_NAME_KEY, myName);
+      $("playerNameInput").value = myName;
+      syncMyRoleCheckboxes(rPlayer.roles || []);
+      toast(`Welcome back, ${myName}!`);
+      renderRSVP();
+    });
+
+    // Player Identity & RSVP Events
+    $("playerNameInput").value = myName;
+    syncMyRoleCheckboxes(myRoles);
+
+    document.querySelectorAll(".my-role-cb").forEach((cb) => {
+      cb.addEventListener("change", async () => {
+        myRoles = [...document.querySelectorAll(".my-role-cb:checked")].map((c) => c.value);
+        localStorage.setItem(LS_ROLES_KEY, JSON.stringify(myRoles));
+        const id = slugify(myName);
+        if (myName && state.players[id]) {
+          await dbUpdate(`players/${id}`, { roles: myRoles });
+        }
+        if (myName && state.roster[id]) {
+          await dbUpdate(`roster/${id}`, { roles: myRoles });
+        }
+        if (myName) toast("Roles updated");
+      });
+    });
+
+    $("saveNameBtn").addEventListener("click", () => {
+      const val = $("playerNameInput").value.trim();
+      if (!val) return toast("Enter your name first");
+      myName = val;
+      localStorage.setItem(LS_NAME_KEY, myName);
+      const id = slugify(myName);
+      if (state.roster[id]?.roles) {
+        syncMyRoleCheckboxes(state.roster[id].roles);
+      }
+      toast(`Saved as ${myName}`);
+      renderAll();
+    });
+
+    // "I'm In" Button
+    $("rsvpInBtn").addEventListener("click", async () => {
+      const typed = $("playerNameInput").value.trim();
+      if (!typed) return toast("Enter or select your name first!");
+      myName = typed;
+      localStorage.setItem(LS_NAME_KEY, myName);
+
+      const id = slugify(myName);
+      const savedRoles = myRoles.length ? myRoles : (state.roster[id]?.roles || []);
+      await dbRemove(`absentees/${id}`);
+      await dbSet(`roster/${id}`, { id, name: myName, roles: savedRoles });
+      await dbSet(`players/${id}`, {
+        id,
+        name: myName,
+        roles: savedRoles,
+        isGuest: false,
+        timestamp: Date.now()
+      });
+      $("outReasonInput").value = "";
+      toast("You're IN for Sunday! ⚽");
+    });
+
+    // "Not Coming" Button (no Maybes — removes from IN list & adds to absentees)
+    $("rsvpOutBtn").addEventListener("click", async () => {
+      const typed = $("playerNameInput").value.trim();
+      if (!typed) return toast("Enter or select your name first!");
+      myName = typed;
+      localStorage.setItem(LS_NAME_KEY, myName);
+
+      const id = slugify(myName);
+      const reason = $("outReasonInput").value.trim();
+      const savedRoles = myRoles.length ? myRoles : (state.roster[id]?.roles || []);
+      await dbRemove(`players/${id}`);
+      await dbSet(`roster/${id}`, { id, name: myName, roles: savedRoles });
+      await dbSet(`absentees/${id}`, {
+        id,
+        name: myName,
+        reason,
+        timestamp: Date.now()
+      });
+      toast("Marked as Not Coming");
+    });
+
+    $("addGuestBtn").addEventListener("click", async () => {
+      if (!myName) return toast("Save your name first");
+      const gRaw = $("guestNameInput").value.trim();
+      const guestLabel = gRaw ? `${gRaw} (+1 of ${myName})` : `Guest of ${myName}`;
+      const gId = `guest_${slugify(myName)}_${Date.now().toString(36)}`;
+      await dbSet(`players/${gId}`, {
+        id: gId,
+        name: guestLabel,
+        roles: ["All-Rounder"],
+        isGuest: true,
+        invitedBy: myName,
+        timestamp: Date.now()
+      });
+      $("guestNameInput").value = "";
+      toast("Guest added!");
+    });
+
+    // Team Board & Single-Editor Lock
+    function isLockActive(lock) {
+      return lock && lock.by && Date.now() - (lock.ts || 0) < LOCK_TIMEOUT_MS;
+    }
+
+    function amIHoldingLock() {
+      const lock = state.locks[activePlan];
+      return isLockActive(lock) && lock.by === myName && Boolean(myName);
+    }
+
+    function resetIdleLockTimer() {
+      clearTimeout(idleLockTimer);
+      if (!amIHoldingLock()) return;
+      idleLockTimer = setTimeout(async () => {
+        await releaseLock();
+        toast("Edit lock auto-released after 2 min");
+      }, LOCK_TIMEOUT_MS);
+    }
+
+    async function acquireLock() {
+      if (!myName) return toast("Save your name in RSVP tab first");
+      const lock = state.locks[activePlan];
+      if (isLockActive(lock) && lock.by !== myName) {
+        return toast(`${lock.by} is currently editing`);
+      }
+      const lockData = { by: myName, ts: Date.now() };
+      await dbSet(`locks/${activePlan}`, lockData);
+      if (isFirebaseReady && db) {
+        onDisconnect(ref(db, `locks/${activePlan}`)).remove();
+      }
+      resetIdleLockTimer();
+      toast(`Editing ${activePlan === "planA" ? "Plan A" : "Plan B"}`);
+    }
+
+    async function releaseLock() {
+      clearTimeout(idleLockTimer);
+      await dbRemove(`locks/${activePlan}`);
+    }
+
+    $("btnPlanA").addEventListener("click", () => {
+      activePlan = "planA";
+      $("btnPlanA").classList.add("active");
+      $("btnPlanB").classList.remove("active");
+      renderTeams();
+    });
+
+    $("btnPlanB").addEventListener("click", () => {
+      activePlan = "planB";
+      $("btnPlanB").classList.add("active");
+      $("btnPlanA").classList.remove("active");
+      renderTeams();
+    });
+
+    $("editLockBtn").addEventListener("click", async () => {
+      if (amIHoldingLock()) await releaseLock();
+      else await acquireLock();
+    });
+
+    function parseSyncIds(syncStr) {
+      if (!syncStr) return [];
+      return String(syncStr)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => slugify(s));
+    }
+
+    // Smart Fair Random Shuffle
+    $("shuffleBtn").addEventListener("click", async () => {
+      if (!amIHoldingLock()) return toast("Tap Edit Plan first");
+      resetIdleLockTimer();
+
+      const allIds = Object.keys(state.players);
+      if (allIds.length < 2) return toast("Need at least 2 players to shuffle");
+
+      const playerData = {};
+      allIds.forEach((id) => {
+        const p = state.players[id];
+        const st = state.adminStats[id] || {};
+        const skill = Number(st.skill) || 3;
+        const stamina = Number(st.stamina) || 3;
+        const build = Number(st.build) || 3;
+        const power = skill * 1.3 + stamina * 0.8 + build * 0.6;
+        const isGoalie = (p.roles || []).includes("Goalie");
+        const isAnchor = Boolean(st.isAnchorDefender);
+        const syncIds = parseSyncIds(st.syncWith);
+        playerData[id] = { id, power, isGoalie, isAnchor, syncIds };
+      });
+
+      function evaluateSplit(orange, blue) {
+        const orangeSet = new Set(orange);
+        const blueSet = new Set(blue);
+
+        const orangePower = orange.reduce((s, id) => s + playerData[id].power, 0);
+        const bluePower = blue.reduce((s, id) => s + playerData[id].power, 0);
+        let penalty = Math.abs(orangePower - bluePower) * 2.0;
+
+        const orangeG = orange.filter((id) => playerData[id].isGoalie).length;
+        const blueG = blue.filter((id) => playerData[id].isGoalie).length;
+        penalty += Math.abs(orangeG - blueG) * 4.5;
+
+        const orangeAnchors = orange.filter((id) => playerData[id].isAnchor).length;
+        const blueAnchors = blue.filter((id) => playerData[id].isAnchor).length;
+
+        const countSyncPairs = (teamIds, teamSet) => {
+          let pairs = 0;
+          teamIds.forEach((id) => {
+            playerData[id].syncIds.forEach((partnerId) => {
+              if (partnerId !== id && teamSet.has(partnerId)) pairs += 1;
+            });
+          });
+          return pairs / 2;
+        };
+
+        const orangeSync = countSyncPairs(orange, orangeSet);
+        const blueSync = countSyncPairs(blue, blueSet);
+
+        if (orangeSync > 0) penalty += blueAnchors > 0 ? orangeSync * 1.2 : orangeSync * 5.0;
+        if (blueSync > 0) penalty += orangeAnchors > 0 ? blueSync * 1.2 : blueSync * 5.0;
+
+        return penalty + Math.random() * 0.9;
+      }
+
+      let bestOrange = [];
+      let bestBlue = [];
+      let bestScore = Infinity;
+      const TARGET_SIZE = Math.ceil(allIds.length / 2);
+
+      for (let attempt = 0; attempt < 35; attempt++) {
+        const shuffled = [...allIds].sort(() => Math.random() - 0.5);
+        const orange = shuffled.slice(0, TARGET_SIZE);
+        const blue = shuffled.slice(TARGET_SIZE);
+        const score = evaluateSplit(orange, blue);
+        if (score < bestScore) {
+          bestScore = score;
+          bestOrange = orange;
+          bestBlue = blue;
+        }
+      }
+
+      await dbSet(`teams/${activePlan}`, { orange: bestOrange, blue: bestBlue });
+      toast("Smart teams shuffled!");
+    });
+
+    // Export WhatsApp Image (NO private ratings, notes, or sync tags!)
+    $("exportImgBtn").addEventListener("click", async () => {
+      if (!window.html2canvas) return toast("Export library still loading...");
+      const planLabel = activePlan === "planA" ? "Main Team (Plan A)" : "Option 2 (Plan B)";
+      $("expTurf").textContent = state.match.turf || "Grasshoppers Turf";
+      $("expMeta").textContent = `${state.match.day} • ${state.match.slot} • ${planLabel}`;
+
+      const board = state.teams[activePlan] || { orange: [], blue: [] };
+      const fill = (elId, ids) => {
+        const el = $(elId);
+        const valid = (ids || []).filter((id) => state.players[id]);
+        el.innerHTML = valid.length
+          ? valid.map((id) => `<div class="export-name">${escapeHtml(state.players[id].name)}</div>`).join("")
+          : `<div class="export-name" style="opacity:.5">No players</div>`;
+      };
+      fill("expOrange", board.orange);
+      fill("expBlue", board.blue);
+
+      try {
+        const canvas = await window.html2canvas($("export-wrapper"), {
+          backgroundColor: "#0f172a",
+          scale: 2
+        });
+        const link = document.createElement("a");
+        link.download = `turf-${activePlan}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        toast("Image downloaded! Ready for WhatsApp");
+      } catch (e) {
+        console.error(e);
+        toast("Could not export image");
+      }
+    });
+
+    // Payments Events
+    $("saveFeeBtn").addEventListener("click", async () => {
+      const fee = Number($("totalFeeInput").value) || 0;
+      await dbUpdate("payments", { totalFee: fee });
+      toast(`Total fee set to ₹${fee}`);
+    });
+
+    $("showQrBtn").addEventListener("click", () => {
+      const count = Object.keys(state.players).length;
+      const perHead = count > 0 ? Math.ceil((state.payments.totalFee || 0) / count) : 0;
+      $("qrModalDetails").textContent = `${state.settings.payeeName} • ${state.settings.upiId} • ₹${perHead}/player`;
+      if (state.settings.qrDataUrl) {
+        $("qrModalImg").src = state.settings.qrDataUrl;
+        $("qrModalImg").classList.remove("hidden");
+        $("qrNoImgMsg").classList.add("hidden");
+      } else {
+        $("qrModalImg").classList.add("hidden");
+        $("qrNoImgMsg").classList.remove("hidden");
+      }
+      $("qrModal").classList.add("open");
+    });
+
+    $("closeQrModalBtn").addEventListener("click", () => $("qrModal").classList.remove("open"));
+    $("qrModal").addEventListener("click", (e) => {
+      if (e.target === $("qrModal")) $("qrModal").classList.remove("open");
+    });
+
+    // Admin Mode Events
+    $("adminLoginBtn").addEventListener("click", () => {
+      if ($("adminPassInput").value === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem(LS_ADMIN_KEY, "true");
+        $("adminPassInput").value = "";
+        toast("Admin mode unlocked");
+        renderAll();
+      } else {
+        toast("Wrong password");
+      }
+    });
+
+    $("adminLogoutBtn").addEventListener("click", () => {
+      isAdmin = false;
+      sessionStorage.removeItem(LS_ADMIN_KEY);
+      renderAll();
+      toast("Admin locked");
+    });
+
+    $("resetWeekBtn").addEventListener("click", async () => {
+      if (!confirm("Clear this week's RSVPs (In & Out), teams, and payment statuses? Your saved roster and private stats will be kept.")) return;
+      await dbSet("players", {});
+      await dbSet("absentees", {});
+      await dbSet("teams", { planA: { orange: [], blue: [] }, planB: { orange: [], blue: [] } });
+      await dbSet("payments/status", {});
+      await dbSet("locks", {});
+      toast("New week started! Roster kept.");
+    });
+
+    $("addRosterBtn").addEventListener("click", async () => {
+      const name = $("addRosterNameInput").value.trim();
+      if (!name) return toast("Enter a player name");
+      const id = slugify(name);
+      await dbSet(`roster/${id}`, {
+        id,
+        name,
+        roles: state.roster[id]?.roles || ["All-Rounder"]
+      });
+      $("addRosterNameInput").value = "";
+      toast(`Added ${name} to permanent roster`);
+    });
+
+    $("saveUpiBtn").addEventListener("click", async () => {
+      const upiId = $("upiIdInput").value.trim() || DEFAULT_UPI_ID;
+      const payeeName = $("payeeNameInput").value.trim() || DEFAULT_PAYEE_NAME;
+      await dbUpdate("settings", { upiId, payeeName });
+      toast("UPI details saved");
+    });
+
+    $("qrFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await dbUpdate("settings", { qrDataUrl: reader.result });
+        toast("QR code saved live!");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("clearQrBtn").addEventListener("click", async () => {
+      await dbUpdate("settings", { qrDataUrl: "" });
+      toast("QR code removed");
+    });
+
+    // Renderers
+    function renderMatchCard() {
+      $("displayTurf").textContent = state.match.turf || "Grasshoppers Turf";
+      $("displayUpdatedBy").textContent = `Last updated by: ${state.match.updatedBy || "Default"}`;
+      document.querySelectorAll(".time-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.slot === state.match.slot);
+      });
+    }
+
+    function renderRSVP() {
+      const rosterList = Object.values(state.roster).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      const selectWrap = $("rosterSelectWrap");
+      const selectEl = $("rosterSelect");
+      if (rosterList.length > 0) {
+        selectWrap.classList.remove("hidden");
+        const currentVal = slugify(myName);
+        selectEl.innerHTML =
+          `<option value="">-- Select returning player --</option>` +
+          rosterList
+            .map((r) => {
+              let tag = "";
+              if (state.players[r.id]) tag = " (IN)";
+              else if (state.absentees[r.id]) tag = " (OUT)";
+              return `<option value="${escapeHtml(r.id)}" ${r.id === currentVal ? "selected" : ""}>${escapeHtml(r.name)}${tag}</option>`;
+            })
+            .join("");
+      } else {
+        selectWrap.classList.add("hidden");
+      }
+
+      const myId = slugify(myName);
+      const amIn = Boolean(myName && state.players[myId]);
+      $("guestBox").classList.toggle("hidden", !amIn);
+
+      // Confirmed IN list
+      const inList = Object.values(state.players).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      $("rsvpCountBadge").textContent = `${inList.length} In`;
+
+      const inContainer = $("playerList");
+      if (!inList.length) {
+        inContainer.innerHTML = `<p class="muted">No players confirmed yet.</p>`;
+      } else {
+        inContainer.innerHTML = inList
+          .map((p) => {
+            const rolesHtml = (p.roles || []).map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join("");
+            const canRemove = isAdmin || (p.isGuest && p.invitedBy === myName) || p.id === myId;
+            return `
+              <div class="player-item">
+                <div class="player-info">
+                  <div class="player-name">
+                    ${escapeHtml(p.name)}
+                    ${p.isGuest ? `<span class="badge badge-guest">+1 Guest</span>` : ""}
+                  </div>
+                  <div class="roles-row">${rolesHtml}</div>
+                </div>
+                ${
+                  canRemove
+                    ? `<button class="btn btn-secondary btn-sm remove-player-btn" data-id="${escapeHtml(p.id)}">Remove</button>`
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("");
+
+        inContainer.querySelectorAll(".remove-player-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await dbRemove(`players/${btn.dataset.id}`);
+            toast("Removed from Confirmed list");
+          });
+        });
+      }
+
+      // Not Coming (OUT) list
+      const outArr = Object.values(state.absentees).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      $("outCountBadge").textContent = `${outArr.length} Out`;
+      const outContainer = $("outList");
+      if (!outArr.length) {
+        outContainer.innerHTML = `<p class="muted">No one marked out yet.</p>`;
+      } else {
+        outContainer.innerHTML = outArr
+          .map((o) => {
+            const canRemove = isAdmin || o.id === myId;
+            return `
+              <div class="player-item out-item">
+                <div class="player-info">
+                  <div class="player-name">${escapeHtml(o.name)}</div>
+                  ${o.reason ? `<div class="muted">${escapeHtml(o.reason)}</div>` : ""}
+                </div>
+                ${
+                  canRemove
+                    ? `<button class="btn btn-secondary btn-sm remove-out-btn" data-id="${escapeHtml(o.id)}">Clear</button>`
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("");
+
+        outContainer.querySelectorAll(".remove-out-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await dbRemove(`absentees/${btn.dataset.id}`);
+            toast("Cleared from Out list");
+          });
+        });
+      }
+
+      // Waiting for Reply list (in roster, not in IN, not in OUT)
+      const waiting = rosterList.filter((r) => !state.players[r.id] && !state.absentees[r.id]);
+      $("waitingCard").classList.toggle("hidden", waiting.length === 0);
+      $("waitingCountBadge").textContent = `${waiting.length} Pending`;
+      $("waitingList").innerHTML = waiting.map((w) => `<span class="badge">${escapeHtml(w.name)}</span>`).join("");
+    }
+
+    function renderTeams() {
+      const lock = state.locks[activePlan];
+      const lockedActive = isLockActive(lock);
+      const isMine = amIHoldingLock();
+      const banner = $("lockBanner");
+      const lockBtn = $("editLockBtn");
+
+      banner.className = "lock-banner";
+      if (isMine) {
+        banner.classList.add("locked-by-me");
+        $("lockStatusText").textContent = "You are editing (auto-unlocks in 2m idle)";
+        lockBtn.textContent = "Done Editing";
+        lockBtn.className = "btn btn-primary btn-sm";
+        lockBtn.disabled = false;
+      } else if (lockedActive) {
+        banner.classList.add("locked-by-other");
+        $("lockStatusText").textContent = `${lock.by} is currently editing ${activePlan === "planA" ? "Plan A" : "Plan B"}`;
+        lockBtn.textContent = "Locked";
+        lockBtn.className = "btn btn-secondary btn-sm";
+        lockBtn.disabled = true;
+      } else {
+        $("lockStatusText").textContent = "Tap Edit Plan to rearrange teams";
+        lockBtn.textContent = "Edit Plan";
+        lockBtn.className = "btn btn-primary btn-sm";
+        lockBtn.disabled = false;
+      }
+
+      $("shuffleBtn").disabled = !isMine;
+
+      const board = state.teams[activePlan] || { orange: [], blue: [] };
+      const orange = (board.orange || []).filter((id) => state.players[id]);
+      const blue = (board.blue || []).filter((id) => state.players[id]);
+      const assignedSet = new Set([...orange, ...blue]);
+      const unassigned = Object.keys(state.players).filter((id) => !assignedSet.has(id));
+
+      $("orangeCount").textContent = orange.length;
+      $("blueCount").textContent = blue.length;
+
+      const renderCol = (ids, side) =>
+        ids.length
+          ? ids
+              .map((id) => {
+                const p = state.players[id];
+                const btnHtml = isMine
+                  ? `<button class="move-btn" data-id="${escapeHtml(id)}" data-to="${side === "orange" ? "blue" : "orange"}">${side === "orange" ? "→" : "←"}</button>`
+                  : "";
+                return `<div class="team-player-chip"><span>${escapeHtml(p.name)}</span>${btnHtml}</div>`;
+              })
+              .join("")
+          : `<div class="muted">Empty</div>`;
+
+      $("orangeList").innerHTML = renderCol(orange, "orange");
+      $("blueList").innerHTML = renderCol(blue, "blue");
+
+      $("unassignedBox").classList.toggle("hidden", unassigned.length === 0);
+      $("unassignedList").innerHTML = unassigned
+        .map((id) => {
+          const p = state.players[id];
+          return `
+            <div class="team-player-chip">
+              <span>${escapeHtml(p.name)}</span>
+              ${
+                isMine
+                  ? `<div style="display:flex;gap:4px;">
+                      <button class="move-btn" data-id="${escapeHtml(id)}" data-to="orange">Orange</button>
+                      <button class="move-btn" data-id="${escapeHtml(id)}" data-to="blue">Blue</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".move-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!amIHoldingLock()) return;
+          resetIdleLockTimer();
+          const pid = btn.dataset.id;
+          const dest = btn.dataset.to;
+          const nextOrange = orange.filter((x) => x !== pid);
+          const nextBlue = blue.filter((x) => x !== pid);
+          if (dest === "orange") nextOrange.push(pid);
+          else nextBlue.push(pid);
+          await dbSet(`teams/${activePlan}`, { orange: nextOrange, blue: nextBlue });
+        });
+      });
+    }
+
+    function renderPayments() {
+      const players = Object.values(state.players).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      const count = players.length;
+      const total = Number(state.payments.totalFee) || 0;
+      const perHead = count > 0 ? Math.ceil(total / count) : 0;
+
+      $("statTotalFee").textContent = `₹${total}`;
+      $("statPlayersCount").textContent = count;
+      $("statPerHead").textContent = `₹${perHead}`;
+      $("adminFeeEditor").classList.toggle("hidden", !isAdmin);
+      if (isAdmin && document.activeElement !== $("totalFeeInput")) {
+        $("totalFeeInput").value = total || "";
+      }
+
+      const upiId = state.settings.upiId || DEFAULT_UPI_ID;
+      const payeeName = state.settings.payeeName || DEFAULT_PAYEE_NAME;
+      $("displayUpiId").textContent = upiId;
+      $("displayPayeeName").textContent = payeeName;
+      $("payUpiLink").href = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${perHead}&cu=INR&tn=Turf%20Match`;
+
+      const statusMap = state.payments.status || {};
+      const paidCount = players.filter((p) => statusMap[p.id]).length;
+      $("paidSummaryBadge").textContent = `${paidCount} / ${count} Paid`;
+
+      const listEl = $("paymentList");
+      if (!players.length) {
+        listEl.innerHTML = `<p class="muted">No confirmed players yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = players
+        .map((p) => {
+          const isPaid = Boolean(statusMap[p.id]);
+          return `
+            <div class="player-item">
+              <div class="player-info">
+                <div class="player-name">${escapeHtml(p.name)}</div>
+                <div class="muted">Share: ₹${perHead}</div>
+              </div>
+              ${
+                isAdmin
+                  ? `<button class="btn btn-sm ${isPaid ? "btn-primary" : "btn-danger"} toggle-pay-btn" data-id="${escapeHtml(p.id)}" data-paid="${isPaid}">
+                      ${isPaid ? "Paid ✓" : "Unpaid"}
+                    </button>`
+                  : `<span class="badge ${isPaid ? "badge-paid" : "badge-unpaid"}">${isPaid ? "Paid" : "Unpaid"}</span>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".toggle-pay-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const next = btn.dataset.paid !== "true";
+          await dbUpdate("payments/status", { [btn.dataset.id]: next });
+        });
+      });
+    }
+
+    function renderAdmin() {
+      $("adminLockedView").classList.toggle("hidden", isAdmin);
+      $("adminUnlockedView").classList.toggle("hidden", !isAdmin);
+      $("adminStatsCard").classList.toggle("hidden", !isAdmin);
+
+      if (!isAdmin) return;
+
+      $("upiIdInput").value = state.settings.upiId || DEFAULT_UPI_ID;
+      $("payeeNameInput").value = state.settings.payeeName || DEFAULT_PAYEE_NAME;
+
+      const combined = { ...state.roster };
+      Object.values(state.players).forEach((p) => {
+        if (!combined[p.id]) combined[p.id] = { id: p.id, name: p.name, roles: p.roles || [] };
+      });
+      const listArr = Object.values(combined).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      $("rosterCountBadge").textContent = `${Object.keys(state.roster).length} Saved`;
+
+      const listEl = $("adminPlayerStatsList");
+      if (!listArr.length) {
+        listEl.innerHTML = `<p class="muted">No players saved yet. Pre-add players above or wait for RSVPs.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = listArr
+        .map((p) => {
+          const st = state.adminStats[p.id] || {};
+          const roles = p.roles || [];
+          const isInThisWeek = Boolean(state.players[p.id]);
+          const isOutThisWeek = Boolean(state.absentees[p.id]);
+          const roleChecks = ALL_ROLES.map(
+            (r) => `
+              <label class="admin-role-pill">
+                <input type="checkbox" class="adm-role-${escapeHtml(p.id)}" value="${r}" ${roles.includes(r) ? "checked" : ""} />
+                ${r}
+              </label>
+            `
+          ).join("");
+
+          return `
+            <div class="card" style="padding: 12px; margin-bottom: 10px; background: var(--bg);">
+              <div class="flex-between">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(p.name)}</strong>
+                  ${isInThisWeek ? `<span class="badge badge-in">IN</span>` : ""}
+                  ${isOutThisWeek ? `<span class="badge badge-unpaid">OUT</span>` : ""}
+                </div>
+                <button class="btn btn-primary btn-sm save-stat-btn" data-id="${escapeHtml(p.id)}">Save</button>
+              </div>
+
+              <label class="mt-2">Override Roles (updates RSVP & Roster)</label>
+              <div class="admin-role-row">${roleChecks}</div>
+
+              <div class="stat-row-3">
+                <div>
+                  <label>Skill (1–5)</label>
+                  <input type="number" min="1" max="5" value="${st.skill || 3}" id="skill_${escapeHtml(p.id)}" />
+                </div>
+                <div>
+                  <label>Stamina (1–5)</label>
+                  <input type="number" min="1" max="5" value="${st.stamina || 3}" id="stam_${escapeHtml(p.id)}" />
+                </div>
+                <div>
+                  <label>Build (1–5)</label>
+                  <input type="number" min="1" max="5" value="${st.build || 3}" id="build_${escapeHtml(p.id)}" />
+                </div>
+              </div>
+
+              <div class="inline-edit-row" style="margin-top:6px;align-items:center;">
+                <label class="admin-role-pill" style="flex:1;justify-content:flex-start;">
+                  <input type="checkbox" id="anchor_${escapeHtml(p.id)}" ${st.isAnchorDefender ? "checked" : ""} />
+                  Anchor Defender (counters Sync stacks)
+                </label>
+                <div style="width:92px;">
+                  <input type="number" min="0" value="${st.timesGoalie || 0}" id="gk_${escapeHtml(p.id)}" title="Times played Goalie" />
+                </div>
+              </div>
+              <div class="muted" style="font-size:0.7rem;margin-top:2px;">Right box: # of times played Goalie (for fair rotation)</div>
+
+              <label class="mt-2">Synergy / Sync With (comma-separated names)</label>
+              <input type="text" id="sync_${escapeHtml(p.id)}" placeholder="e.g., Basil, Abhijit" value="${escapeHtml(st.syncWith || "")}" />
+
+              <label class="mt-2">Private Notes</label>
+              <textarea id="note_${escapeHtml(p.id)}" placeholder="e.g., strong left foot, good goalie">${escapeHtml(st.notes || "")}</textarea>
+            </div>
+          `;
+        })
+        .join("");
+
+      listEl.querySelectorAll(".save-stat-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const overriddenRoles = [...document.querySelectorAll(`.adm-role-${id}:checked`)].map((c) => c.value);
+
+          if (state.roster[id]) {
+            await dbUpdate(`roster/${id}`, { roles: overriddenRoles });
+          }
+          if (state.players[id]) {
+            await dbUpdate(`players/${id}`, { roles: overriddenRoles });
+          }
+
+          const skill = Math.min(5, Math.max(1, Number($(`skill_${id}`).value) || 3));
+          const stamina = Math.min(5, Math.max(1, Number($(`stam_${id}`).value) || 3));
+          const build = Math.min(5, Math.max(1, Number($(`build_${id}`).value) || 3));
+          const isAnchorDefender = Boolean($(`anchor_${id}`).checked);
+          const timesGoalie = Math.max(0, Number($(`gk_${id}`).value) || 0);
+          const syncWith = $(`sync_${id}`).value.trim();
+          const notes = $(`note_${id}`).value.trim();
+
+          await dbSet(`adminStats/${id}`, {
+            skill,
+            stamina,
+            build,
+            isAnchorDefender,
+            timesGoalie,
+            syncWith,
+            notes
+          });
+          toast("Roles & private stats saved!");
+        });
+      });
+    }
+
+    function renderAll() {
+      renderMatchCard();
+      renderRSVP();
+      renderTeams();
+      renderPayments();
+      renderAdmin();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
